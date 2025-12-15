@@ -40,3 +40,14 @@
 )
 .build();
 ```
+* 이부분은 Connection 수가 100으로 문제가 없었습니다.
+
+* ElasticSearch 내부의 쓰레드 풀 확인
+```
+kkm06100@kkm06100-550XED:~/frontend$ curl -X GET "http://localhost:9200/_cat/thread_pool/search?v"
+node_name    name   active queue rejected
+e2feb59eb8f1 search      0     0        0
+```
+* 이부분도 역시 문제가 없었습니다.
+## 진짜 문제
+* ElasticSearch에서 역인덱싱을 
