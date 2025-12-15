@@ -1,6 +1,6 @@
 > 전 게시물에서 자료가 없어서 아쉽다는 피드백을 받아 자료도 함께 준비했습니다!
 ## 배경
-* '최적화 일지-1' 이후에 다양한 기능이 추가됨
+* '최적화 일지-1' 이후에 **다양한 기능이 추가됨**
   * 검색 창 자동완성 기능
   * 다양한 쿼리에 따라 동적인 script가 추가됨(가중치 계산)
 ## 문제 상황
@@ -24,4 +24,19 @@
 * 응답 속도는 증가 했지만 대규모 쓰레드로 인한 메모리 오버헤드 우려
 * 결론적으로 ElasticSearch 부분의 병목을 해결하지 못함
 ## ElasticSearch 부분 커넥션, 쓰레드 풀의 병목??
-* 
+* 이부분에서 ElasticSearch의 **커넥션 또는 내부 쓰레드 풀의 병목을 예상하였습니다.**
+### 시도
+* `ElasticSearchConfig` 확인
+``` RestClient restClient = RestClient.builder(host)
+.setRequestConfigCallback(requestConfigBuilder ->
+            requestConfigBuilder
+           .setConnectTimeout(10000)
+           .setSocketTimeout(60000)
+)
+.setHttpClientConfigCallback(httpClientBuilder ->
+             httpClientBuilder
+            .setMaxConnTotal(100)  // 최대 연결 수
+            .setMaxConnPerRoute(100)  // 라우트당 최대 연결 수
+)
+.build();
+```
