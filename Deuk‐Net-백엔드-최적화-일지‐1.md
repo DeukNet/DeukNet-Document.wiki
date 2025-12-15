@@ -23,3 +23,6 @@
 * N+1 코드로 인한 네트워크 오버헤드로 인해 애플리케이션의 효율성이 저하 될 수 있다는 것을 알게 되었습니다.
 * `@Transactional(readOnly=true)`를 쓰면 조회 부분에서 문제가 없을 것이라고 생각했는데 일반 `@Transactional` 뿐만이 아니라 `@Transactional(readOnly=true)`도 커넥션을 참조하여 병목 지점이 생길 수 있다는 사실을 깨달았습니다.
 * `@Transactional(readOnly=true)`와 `@Transactional`의 차이점이 **더티체킹, 플러시 모드**를 통한 자동 쿼리 요청 방지라는 것을 알게 되었습니다.
+
+## 링크
+https://github.com/DeukNet/DeukNet-BE
