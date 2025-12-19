@@ -4,8 +4,12 @@
   * 검색 창 자동완성 기능
   * 다양한 쿼리에 따라 동적인 script가 추가됨(가중치 계산)
 ## 문제 상황
-(tomcat 스레드 풀 확장 전 수치화 사진)
-* 요청 전체가 느리지만 특히 **ElasticSearch를 사용하는 부분**의 API의 지연시간이 가장 높게 관찰됨
+<img width="1098" height="412" alt="스크린샷 2025-12-18 11-01-39" src="https://github.com/user-attachments/assets/0b971a76-1170-4730-be17-3eadd98ee5d4" />
+<img width="1114" height="402" alt="스크린샷 2025-12-18 11-01-47" src="https://github.com/user-attachments/assets/36a899c8-f028-4cfc-924f-1443ab32d920" />
+
+
+* ElasticSearch를 사용하여 조회 하는 부분의 api를 테스트했을 때 평균 1.2초 최대 7.1초라는 매우 느린 속도가 관찰되었습니다.
+* 현재 상황에서 병목지점이 있음을 예상하고 최적화를 진행했습니다.
 ## 1차 해결
 * Tomcat의 쓰레드 풀의 개수를 확장
 ```server:
@@ -16,9 +20,11 @@
     accept-count: 100 # 큐 대기 요청 수 
 ```
 ### 결과
-(tomcat 쓰레드 풀 확장 후 사진)
-* 전체적인 요청의 응답시간 향상
-* 하지만 ElasticSearch 부분의 병목은 여전히 존재
+<img width="1087" height="607" alt="스크린샷 2025-12-18 11-06-15" src="https://github.com/user-attachments/assets/ea5169e2-3b18-4733-8956-b95165e61c0d" />
+<img width="1036" height="377" alt="스크린샷 2025-12-18 11-06-27" src="https://github.com/user-attachments/assets/47db2291-873d-4604-9b97-e926be2c4a54" />
+
+* 전체적인 요청의 50th pct 부분의 **응답 속도는** 향상했습니다. **(986ms -> 381ms)**
+* 하지만 max가 여전히 7초대로 **병목**은 여전히 존재한다고 생각했습니다.
 ### 결과 해설
 * tomcat의 쓰레드 풀 확장으로 대기를 지속적으로 하지 않고 처리할 수 있어서 전체적인 응답 속도 증가(수치화 꼭 추가할 것)
 * 응답 속도는 증가 했지만 대규모 쓰레드로 인한 메모리 오버헤드 우려
@@ -49,5 +55,3 @@ node_name    name   active queue rejected
 e2feb59eb8f1 search      0     0        0
 ```
 * 이부분도 역시 문제가 없었습니다.
-## 진짜 문제
-* ElasticSearch에서 역인덱싱을 
